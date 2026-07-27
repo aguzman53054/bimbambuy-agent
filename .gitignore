@@ -1,0 +1,22 @@
+# Entornos
+.venv/
+venv/
+env/
+.aluraprojec/
+aluraprojec/
+__pycache__/
+*.pyc
+
+# Variables de entorno
+.env
+
+# Datos y vectorstore
+data/uploads/*
+!data/uploads/.gitkeep
+vectorstore/chroma_db/*
+!vectorstore/chroma_db/.gitkeep
+
+# Sistema
+.DS_Store
+.idea/
+.vscode/
