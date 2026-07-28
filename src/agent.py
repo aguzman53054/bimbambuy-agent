@@ -29,7 +29,7 @@ una sola herramienta: buscar en los documentos de la empresa.
 
 from typing import List, Tuple
 
-from langchain_ollama import ChatOllama
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.documents import Document
@@ -99,9 +99,9 @@ class BimbambuyAgent:
         self.retriever = self.vectorstore.as_retriever(
             search_kwargs={"k": config.TOP_K_RESULTS}
         )
-        self.llm = ChatOllama(
-            model=config.OLLAMA_MODEL,
-            base_url=config.OLLAMA_BASE_URL,
+        self.llm = ChatGoogleGenerativeAI(
+            model=config.GEMINI_MODEL,
+            google_api_key=config.GOOGLE_API_KEY,
             temperature=0.1,
         )
         self.chain = PROMPT | self.llm | StrOutputParser()

@@ -26,10 +26,10 @@ MANIFEST_PATH = os.path.join(VECTORSTORE_DIR, "manifest.json")
 EXTENSIONES_SOPORTADAS = (".pdf", ".txt")
 
 # --- Modelo de lenguaje (LLM) ---
-# Se usa Gemma servido localmente a través de Ollama.
-# Instalar Ollama (https://ollama.com) y ejecutar: ollama pull gemma2
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma2:9b")
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# Se usa Google Gemini a través de su API (capa gratuita, sin costo).
+# Obtener API key en: https://aistudio.google.com/apikey
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 
 # --- Embeddings (para la búsqueda semántica) ---
 # Modelo local, gratuito y liviano, no requiere API key.

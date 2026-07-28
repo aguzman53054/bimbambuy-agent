@@ -139,7 +139,7 @@ with st.sidebar:
 
     st.divider()
     st.caption(
-        f"Modelo LLM: `{config.OLLAMA_MODEL}` (Gemma vía Ollama)\n\n"
+        f"Modelo LLM: `{config.GEMINI_MODEL}` (Google Gemini)\n\n"
         f"Embeddings: `{config.EMBEDDINGS_MODEL}`"
     )
 
