@@ -104,11 +104,13 @@ def construir_vectorstore(fragmentos: List[Document]) -> Chroma:
     de los fragmentos de texto ya procesados.
     """
     embeddings = obtener_embeddings()
+    ids = _generar_ids(fragmentos)
     vectorstore = Chroma.from_documents(
         documents=fragmentos,
         embedding=embeddings,
         collection_name=config.COLLECTION_NAME,
         persist_directory=config.VECTORSTORE_DIR,
+        ids=ids,
     )
     print(f"Vectorstore actualizado en: {config.VECTORSTORE_DIR}")
     return vectorstore
@@ -152,6 +154,21 @@ def procesar_pdfs(rutas: Optional[List[str]] = None) -> Chroma:
 # copiar, descomprimir o clonar el proyecto (aunque el contenido sea
 # idéntico), lo que causaba re-indexaciones innecesarias en cada arranque.
 
+def _generar_ids(fragmentos: List[Document]) -> List[str]:
+    """
+    Genera un ID determinista para cada fragmento, basado en el archivo,
+    la página y un hash del contenido del propio fragmento. Esto permite
+    que vectorstore.add_documents() sea idempotente: si el mismo fragmento
+    ya existe (mismo ID), Chroma lo sobrescribe en vez de duplicarlo,
+    sin importar cuántas veces se ejecute la indexación.
+    """
+    ids = []
+    for doc in fragmentos:
+        fuente = doc.metadata.get("fuente", "desconocido")
+        pagina = doc.metadata.get("page", "0")
+        contenido_hash = hashlib.sha1(doc.page_content.encode("utf-8")).hexdigest()[:12]
+        ids.append(f"{fuente}::p{pagina}::{contenido_hash}")
+    return ids
 
 def _hash_archivo(ruta: str) -> str:
     """Hash del contenido del archivo — a diferencia de mtime, no cambia
@@ -217,7 +234,8 @@ def indexar_carpeta_know(vectorstore: Optional[Chroma] = None) -> tuple[Chroma, 
     documentos = cargar_pdfs(pendientes)
     fragmentos = dividir_en_fragmentos(documentos)
     if fragmentos:
-        vectorstore.add_documents(fragmentos)
+        ids = _generar_ids(fragmentos)
+        vectorstore.add_documents(fragmentos, ids=ids)
 
     for ruta in pendientes:
         manifest[os.path.basename(ruta)] = _hash_archivo(ruta)
@@ -232,7 +250,8 @@ def agregar_archivo_al_vectorstore(vectorstore: Chroma, ruta: str) -> None:
     documentos = _cargar_un_archivo(ruta)
     fragmentos = dividir_en_fragmentos(documentos)
     if fragmentos:
-        vectorstore.add_documents(fragmentos)
+        ids = _generar_ids(fragmentos)
+        vectorstore.add_documents(fragmentos, ids=ids)
 
     manifest = _leer_manifest()
     manifest[os.path.basename(ruta)] = _hash_archivo(ruta)
